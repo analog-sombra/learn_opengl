@@ -1,0 +1,19 @@
+{
+  "name": "notetake",
+  "version": "1.0.0",
+  "description": "Pure OpenGL text editor using GLFW, GLAD, FreeType and fmt",
+  "dependencies": [
+    {
+      "name": "fmt"
+    },
+    {
+      "name": "glfw3"
+    },
+    {
+      "name": "glad"
+    },
+    {
+      "name": "freetype"
+    }
+  ]
+}
