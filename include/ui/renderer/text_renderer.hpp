@@ -1,39 +1,21 @@
-#ifndef UILIB_UI_TEXT_HPP
-#define UILIB_UI_TEXT_HPP
+#ifndef UILIB_UI_RENDERER_TEXT_RENDERER_HPP
+#define UILIB_UI_RENDERER_TEXT_RENDERER_HPP
 
 #include <string>
 #include <unordered_map>
-#include <utility>
 
 #include <glad/glad.h>
 
 #include "shader.hpp"
-#include "ui/color.hpp"
+#include "ui/utils/color.hpp"
+
+class Text;
 
 struct TextMetrics
 {
     float width;
     float lineHeight;
     float ascent;
-};
-
-class TextRenderer;
-
-class Text
-{
-public:
-    std::string value;
-    float x;
-    float y;
-    float fontSize;
-    Color color;
-
-    Text(std::string textValue = "", float xPos = 0.0f, float yPos = 0.0f, float size = 18.0f, Color textColor = Color::White())
-        : value(std::move(textValue)), x(xPos), y(yPos), fontSize(size), color(textColor)
-    {
-    }
-
-    void Render(TextRenderer &renderer, int screenWidth, int screenHeight) const;
 };
 
 class TextRenderer
@@ -84,4 +66,4 @@ private:
     bool m_IsReady;
 };
 
-#endif // UILIB_UI_TEXT_HPP
+#endif // UILIB_UI_RENDERER_TEXT_RENDERER_HPP

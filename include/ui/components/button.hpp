@@ -1,5 +1,5 @@
-#ifndef UILIB_UI_BUTTON_HPP
-#define UILIB_UI_BUTTON_HPP
+#ifndef UILIB_UI_COMPONENTS_BUTTON_HPP
+#define UILIB_UI_COMPONENTS_BUTTON_HPP
 
 #include <functional>
 
@@ -7,7 +7,8 @@
 #include <GLFW/glfw3.h>
 
 #include "shader.hpp"
-#include "ui/text.hpp"
+#include "ui/components/component.hpp"
+#include "ui/components/text.hpp"
 
 struct ButtonStyle
 {
@@ -25,11 +26,21 @@ struct ButtonStyle
     }
 };
 
-class Button
+struct ButtonProps
+{
+    float x = 0.0f;
+    float y = 0.0f;
+    float width = 0.0f;
+    float height = 0.0f;
+    Text child = Text("Button");
+    ButtonStyle style = ButtonStyle();
+    std::function<void()> onClick = nullptr;
+    EdgeInsets margin = EdgeInsets::All(0.0f);
+};
+
+class Button : public UIComponent
 {
 public:
-    float x;
-    float y;
     float width;
     float height;
 
@@ -42,10 +53,13 @@ public:
     std::function<void()> onClick;
 
     Button(float xPos, float yPos, float buttonWidth, float buttonHeight, Text textChild = Text("Button"), ButtonStyle buttonStyle = ButtonStyle());
+    explicit Button(ButtonProps props);
     ~Button();
 
-    void Update(GLFWwindow *window);
-    void Render(TextRenderer &textRenderer, int screenWidth, int screenHeight);
+    UISize Measure(const TextRenderer &textRenderer) const override;
+    void SetLayoutRect(const UIRect &rect) override;
+    void Update(GLFWwindow *window) override;
+    void Render(TextRenderer &textRenderer, int screenWidth, int screenHeight) override;
     bool Contains(double mouseX, double mouseY) const;
 
 private:
@@ -60,4 +74,4 @@ private:
     bool m_WasMouseDown;
 };
 
-#endif // UILIB_UI_BUTTON_HPP
+#endif // UILIB_UI_COMPONENTS_BUTTON_HPP

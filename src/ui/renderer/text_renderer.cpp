@@ -1,5 +1,6 @@
-#include "ui/text.hpp"
+#include "ui/renderer/text_renderer.hpp"
 
+#include <cmath>
 #include <filesystem>
 
 #include <ft2build.h>
@@ -7,9 +8,16 @@
 
 #include <fmt/core.h>
 
+#include "ui/components/text.hpp"
+
 namespace
 {
 constexpr unsigned int kAsciiGlyphCount = 128;
+
+float SnapPixel(float value)
+{
+    return std::round(value);
+}
 
 std::string ResolveDefaultFontPath()
 {
@@ -30,11 +38,6 @@ std::string ResolveDefaultFontPath()
 
     return {};
 }
-}
-
-void Text::Render(TextRenderer &renderer, int screenWidth, int screenHeight) const
-{
-    renderer.RenderText(*this, screenWidth, screenHeight);
 }
 
 TextRenderer::TextRenderer(unsigned int pixelHeight)
@@ -88,8 +91,8 @@ bool TextRenderer::IsReady() const
 void TextRenderer::RenderText(const Text &text, int screenWidth, int screenHeight)
 {
     const float scale = ScaleForFontSize(text.fontSize);
-    const float baselineY = text.y + m_Ascent * scale;
-    RenderText(text.value, text.x, baselineY, scale, text.color, screenWidth, screenHeight);
+    const float baselineY = SnapPixel(text.y + m_Ascent * scale);
+    RenderText(text.value, SnapPixel(text.x), baselineY, scale, text.color, screenWidth, screenHeight);
 }
 
 TextMetrics TextRenderer::MeasureText(const Text &text) const
@@ -131,8 +134,8 @@ void TextRenderer::RenderText(const std::string &text,
             continue;
 
         const Glyph &glyph = glyphIt->second;
-        const float xpos = cursorX + static_cast<float>(glyph.bearingX) * scale;
-        const float ypos = y - static_cast<float>(glyph.bearingY) * scale;
+        const float xpos = SnapPixel(cursorX + static_cast<float>(glyph.bearingX) * scale);
+        const float ypos = SnapPixel(y - static_cast<float>(glyph.bearingY) * scale);
         const float w = static_cast<float>(glyph.width) * scale;
         const float h = static_cast<float>(glyph.height) * scale;
 
@@ -151,7 +154,7 @@ void TextRenderer::RenderText(const std::string &text,
         glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
         glDrawArrays(GL_TRIANGLES, 0, 6);
 
-        cursorX += static_cast<float>(glyph.advance >> 6) * scale;
+        cursorX = SnapPixel(cursorX + static_cast<float>(glyph.advance >> 6) * scale);
     }
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -220,8 +223,8 @@ bool TextRenderer::LoadGlyphs(const std::string &fontPath, unsigned int pixelHei
 
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
         m_Glyphs.emplace(static_cast<char>(c),
                          Glyph{

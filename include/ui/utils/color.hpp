@@ -1,5 +1,5 @@
-#ifndef UILIB_UI_COLOR_HPP
-#define UILIB_UI_COLOR_HPP
+#ifndef UILIB_UI_UTILS_COLOR_HPP
+#define UILIB_UI_UTILS_COLOR_HPP
 
 struct Color
 {
@@ -34,4 +34,4 @@ struct Color
     }
 };
 
-#endif // UILIB_UI_COLOR_HPP
+#endif // UILIB_UI_UTILS_COLOR_HPP

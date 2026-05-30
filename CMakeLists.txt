@@ -28,6 +28,7 @@ find_package(fmt CONFIG REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glad CONFIG REQUIRED)
 find_package(freetype CONFIG REQUIRED)
+find_package(NanoSVG CONFIG REQUIRED)
 
 # ============================================================================
 # Executable Target
@@ -47,6 +48,8 @@ target_link_libraries(${PROJECT_NAME}
     glfw
     glad::glad
     Freetype::Freetype
+    NanoSVG::nanosvg
+    NanoSVG::nanosvgrast
 )
 
 

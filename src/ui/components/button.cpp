@@ -1,7 +1,8 @@
-#include "ui/button.hpp"
+#include "ui/components/button.hpp"
 
-#include "ui/text.hpp"
+#include "ui/renderer/text_renderer.hpp"
 
+#include <cmath>
 #include <utility>
 
 namespace
@@ -10,17 +11,21 @@ constexpr unsigned int kButtonIndices[] = {
     0, 1, 2,
     2, 3, 0,
 };
+
+float SnapPixel(float value)
+{
+    return std::round(value);
+}
 }
 
 Button::Button(float xPos, float yPos, float buttonWidth, float buttonHeight, Text textChild, ButtonStyle buttonStyle)
-    : x(xPos),
-      y(yPos),
+        : UIComponent(xPos, yPos),
       width(buttonWidth),
       height(buttonHeight),
       hovered(false),
       pressed(false),
-    child(std::move(textChild)),
-    style(buttonStyle),
+            child(std::move(textChild)),
+            style(buttonStyle),
       m_Shader("shader/ui_rect.vert", "shader/ui_rect.frag"),
       m_VAO(0),
       m_VBO(0),
@@ -45,6 +50,13 @@ Button::Button(float xPos, float yPos, float buttonWidth, float buttonHeight, Te
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
+}
+
+Button::Button(ButtonProps props)
+    : Button(props.x, props.y, props.width, props.height, std::move(props.child), props.style)
+{
+    onClick = std::move(props.onClick);
+    SetMargin(props.margin);
 }
 
 Button::~Button()
@@ -83,6 +95,25 @@ void Button::Update(GLFWwindow *window)
     m_WasMouseDown = mouseDown;
 }
 
+UISize Button::Measure(const TextRenderer &textRenderer) const
+{
+    if (width > 0.0f && height > 0.0f)
+        return UISize{width, height};
+
+    const TextMetrics textMetrics = textRenderer.MeasureText(child);
+    return UISize{
+        width > 0.0f ? width : textMetrics.width + 36.0f,
+        height > 0.0f ? height : textMetrics.lineHeight + 24.0f,
+    };
+}
+
+void Button::SetLayoutRect(const UIRect &rect)
+{
+    UIComponent::SetLayoutRect(rect);
+    width = rect.width;
+    height = rect.height;
+}
+
 void Button::Render(TextRenderer &textRenderer, int screenWidth, int screenHeight)
 {
     UpdateGeometry();
@@ -108,11 +139,16 @@ bool Button::Contains(double mouseX, double mouseY) const
 
 void Button::UpdateGeometry()
 {
+    const float snappedX = SnapPixel(x);
+    const float snappedY = SnapPixel(y);
+    const float snappedW = std::max(1.0f, SnapPixel(width));
+    const float snappedH = std::max(1.0f, SnapPixel(height));
+
     const float vertices[] = {
-        x, y, 0.0f, 0.0f,
-        x + width, y, 1.0f, 0.0f,
-        x + width, y + height, 1.0f, 1.0f,
-        x, y + height, 0.0f, 1.0f,
+        snappedX, snappedY, 0.0f, 0.0f,
+        snappedX + snappedW, snappedY, 1.0f, 0.0f,
+        snappedX + snappedW, snappedY + snappedH, 1.0f, 1.0f,
+        snappedX, snappedY + snappedH, 0.0f, 1.0f,
     };
 
     glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
